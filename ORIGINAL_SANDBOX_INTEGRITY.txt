@@ -1,0 +1,4 @@
+Original reference: sentinel-sandbox-v1.1.zip
+SHA-256: e299ba1274ba67b390c01229b1f611b2cd9326716be25113c8c2f8baeaadddaa
+Verification: every extracted file under sandbox/sentinel-sandbox/ was compared byte-for-byte against the ZIP entry and matched.
+No source, tests, catalogue, evaluator, or broker-kit files in the original sandbox were edited for this rebuild.

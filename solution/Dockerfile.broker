@@ -1,0 +1,20 @@
+# Build from the Sentinel-Rebuild bundle root:
+#   docker build -f solution/Dockerfile.broker -t sentinel-rebuild .
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+WORKDIR /app
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONPATH=/app
+COPY sandbox/sentinel-sandbox/pyproject.toml sandbox/sentinel-sandbox/uv.lock sandbox/sentinel-sandbox/README.md ./
+COPY sandbox/sentinel-sandbox/src ./src
+RUN uv sync --frozen --no-dev
+COPY solution/sentinel_solution ./sentinel_solution
+ENV BROKER_MODULE=sentinel_solution.policy \
+    SENTINEL_POLICY_FILE=/app/sentinel_solution/policies.yaml \
+    SENTINEL_AUDIT_LOG=/audit/sentinel-audit.jsonl \
+    SENTINEL_BROKER_HOST=0.0.0.0 \
+    SENTINEL_BROKER_PORT=8200 \
+    SENTINEL_UPSTREAM_URL=http://host.docker.internal:8100/mcp \
+    SENTINEL_APPROVER_URL=http://host.docker.internal:8102/approve
+RUN mkdir -p /audit
+VOLUME ["/audit"]
+EXPOSE 8200
+CMD ["sh", "-c", "exec uv run --no-sync sentinel broker --module \"$BROKER_MODULE\" --host 0.0.0.0 --port 8200"]
